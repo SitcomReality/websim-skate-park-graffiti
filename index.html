@@ -1,0 +1,61 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skate Park Graffiti</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "websim": "https://cdn.jsdelivr.net/npm/websim@0.0.1-alpha.55/dist/index.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="game-container"></div>
+    
+    <div id="ui-container">
+      <div id="graffiti-form" class="ui-panel">
+        <h2>Create Graffiti</h2>
+        <input type="text" id="graffiti-prompt" maxlength="100" placeholder="Describe your graffiti (100 chars max)">
+        <input type="text" id="graffiti-title" maxlength="30" placeholder="Title (30 chars max)">
+        <button id="generate-btn">Generate</button>
+        <div id="generation-status"></div>
+        <div id="preview-container" class="hidden">
+          <img id="graffiti-preview">
+          <div class="preview-controls">
+            <button id="place-btn">Place Graffiti</button>
+            <button id="cancel-btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="history-panel" class="ui-panel">
+        <h2>Graffiti History</h2>
+        <div id="history-list"></div>
+      </div>
+
+      <div id="controls-help" class="ui-panel">
+        <h2>Controls</h2>
+        <p>W, A, S, D - Move</p>
+        <p>Mouse - Look around</p>
+        <p>E - Interact with graffiti surface</p>
+        <p>Esc - Cancel selection</p>
+      </div>
+    </div>
+    
+    <div id="tooltip" class="hidden">
+      <div id="tooltip-artist"></div>
+      <div id="tooltip-title"></div>
+      <div id="tooltip-date"></div>
+    </div>
+  </div>
+  
+  <script type="module" src="js/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
