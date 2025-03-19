@@ -22,22 +22,24 @@ class Game {
     // Set up lighting
     this.setupLighting();
     
-    // Initialize UI manager early for error handling
+    // Set up player controls first, before UI manager
+    this.controls = new PointerLockControls(this.camera, this.renderer.domElement);
+    
+    // Initialize UI manager now that controls exist
     this.uiManager = new UIManager(this);
     
     // Build skate park immediately so it's visible even if connection fails
     this.skatePark = new SkateParkBuilder(this.scene);
     this.skatePark.buildSkatePark();
     
-    // Set up player controls
-    this.controls = new PointerLockControls(this.camera, this.renderer.domElement);
-    this.playerController = new PlayerController(this.camera, this.controls, this.scene);
-    
     // Set camera position
     this.camera.position.set(0, Config.PLAYER.HEIGHT, 0);
     
     // Initialize connection with error handling
     this.initializeConnection();
+    
+    // Set up player controller
+    this.playerController = new PlayerController(this.camera, this.controls, this.scene);
     
     // Event listeners
     window.addEventListener('resize', this.onWindowResize.bind(this));

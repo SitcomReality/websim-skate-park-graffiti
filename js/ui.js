@@ -5,14 +5,16 @@ export class UIManager {
     this.game = game;
     this.controls = game.controls;
     
-    // Set up pointer lock controls
-    this.controls.addEventListener('lock', () => {
-      this.onControlsLock();
-    });
-    
-    this.controls.addEventListener('unlock', () => {
-      this.onControlsUnlock();
-    });
+    // Check if controls exist before adding event listeners
+    if (this.controls) {
+      this.controls.addEventListener('lock', () => {
+        this.onControlsLock();
+      });
+      
+      this.controls.addEventListener('unlock', () => {
+        this.onControlsUnlock();
+      });
+    }
   }
   
   onControlsLock() {
@@ -25,4 +27,3 @@ export class UIManager {
     document.getElementById('controls-help').classList.remove('hidden');
   }
 }
-
