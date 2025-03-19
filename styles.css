@@ -148,7 +148,11 @@ body, html {
   font-size: 12px;
 }
 
+#connection-error {
+  background-color: rgba(220, 53, 69, 0.7);
+  margin-bottom: 20px;
+}
+
 .hidden {
   display: none !important;
 }
-

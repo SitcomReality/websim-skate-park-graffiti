@@ -15,6 +15,7 @@ export class PlayerController {
     this.moveLeft = false;
     this.moveRight = false;
     this.canJump = true;
+    this.prevTime = performance.now(); // Initialize prevTime to prevent NaN on first update
     
     // Lock/unlock pointer controls
     document.getElementById('game-container').addEventListener('click', () => {
@@ -129,4 +130,3 @@ export class PlayerController {
     this.prevTime = time;
   }
 }
-

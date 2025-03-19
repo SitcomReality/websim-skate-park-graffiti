@@ -10,10 +10,7 @@ import { UIManager } from './ui.js';
 
 class Game {
   constructor() {
-    // Initialize multiplayer connection
-    this.room = new WebsimSocket();
-    
-    // Set up scene, camera, renderer
+    // Set up scene, camera, renderer first so the world is visible even if connection fails
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -24,34 +21,53 @@ class Game {
     // Set up lighting
     this.setupLighting();
     
-    // Initialize components
+    // Initialize UI manager early for error handling
     this.uiManager = new UIManager(this);
+    
+    // Build skate park immediately so it's visible even if connection fails
     this.skatePark = new SkateParkBuilder(this.scene);
-    this.graffitiManager = new GraffitiManager(this, this.room);
+    this.skatePark.buildSkatePark();
     
     // Set up player controls
     this.controls = new PointerLockControls(this.camera, this.renderer.domElement);
     this.playerController = new PlayerController(this.camera, this.controls, this.scene);
     
+    // Set camera position
+    this.camera.position.set(0, Config.PLAYER.HEIGHT, 0);
+    
+    // Initialize connection with error handling
+    this.initializeConnection();
+    
     // Event listeners
     window.addEventListener('resize', this.onWindowResize.bind(this));
     
-    // Start the game
-    this.init();
+    // Start animation immediately
+    this.animate();
   }
   
-  async init() {
-    // Build skate park
-    this.skatePark.buildSkatePark();
+  async initializeConnection() {
+    try {
+      // Initialize multiplayer connection
+      this.room = new WebsimSocket();
+      
+      // Initialize graffiti manager after connection is established
+      this.graffitiManager = new GraffitiManager(this, this.room);
+      
+      // Load existing graffiti from room state
+      await this.graffitiManager.loadInitialGraffiti();
+    } catch (error) {
+      console.error('Failed to connect to multiplayer server:', error);
+      this.connectionFailed();
+    }
+  }
+  
+  connectionFailed() {
+    // Show connection error UI
+    document.getElementById('connection-error').classList.remove('hidden');
     
-    // Set up camera position
-    this.camera.position.set(0, Config.PLAYER.HEIGHT, 0);
-    
-    // Load existing graffiti from room state
-    await this.graffitiManager.loadInitialGraffiti();
-    
-    // Start animation loop
-    this.animate();
+    // Disable graffiti form
+    document.getElementById('graffiti-form').classList.add('hidden');
+    document.getElementById('history-panel').classList.add('hidden');
   }
   
   setupLighting() {
@@ -91,8 +107,10 @@ class Game {
     // Update player controller
     this.playerController.update();
     
-    // Check for graffiti surface interactions
-    this.graffitiManager.checkInteractions();
+    // Check for graffiti surface interactions only if connection was successful
+    if (this.graffitiManager) {
+      this.graffitiManager.checkInteractions();
+    }
     
     // Render scene
     this.renderer.render(this.scene, this.camera);
@@ -103,4 +121,3 @@ class Game {
 window.addEventListener('load', () => {
   new Game();
 });
-
