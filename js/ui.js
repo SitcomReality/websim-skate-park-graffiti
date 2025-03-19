@@ -5,16 +5,19 @@ export class UIManager {
     this.game = game;
     this.controls = game.controls;
     
-    // Check if controls exist before adding event listeners
+    // Only set up event listeners if controls exist
     if (this.controls) {
-      this.controls.addEventListener('lock', () => {
-        this.onControlsLock();
-      });
-      
-      this.controls.addEventListener('unlock', () => {
-        this.onControlsUnlock();
-      });
+      this.setupControlListeners();
     }
+  }
+  
+  setupControlListeners() {
+    // Use bound functions to allow for removal if needed
+    this.handleLock = this.onControlsLock.bind(this);
+    this.handleUnlock = this.onControlsUnlock.bind(this);
+    
+    this.controls.addEventListener('lock', this.handleLock);
+    this.controls.addEventListener('unlock', this.handleUnlock);
   }
   
   onControlsLock() {

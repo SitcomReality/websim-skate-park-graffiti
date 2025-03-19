@@ -156,10 +156,22 @@ export class GraffitiManager {
     
     try {
       // Use AI to generate the graffiti image
+      // Check if controls are still locked before proceeding
+      if (!this.selectedSurface) {
+        this.generationStatus.textContent = 'Graffiti placement was cancelled.';
+        return;
+      }
+      
       const result = await websim.imageGen({
         prompt: `Street art graffiti with: ${prompt}. Colorful, urban style, spraypaint texture`,
         aspect_ratio: "1:1"
       });
+      
+      // Check again if controls are still locked after the await
+      if (!this.selectedSurface) {
+        this.generationStatus.textContent = 'Graffiti placement was cancelled.';
+        return;
+      }
       
       // Display the preview
       this.graffitiPreview.src = result.url;
@@ -230,9 +242,14 @@ export class GraffitiManager {
       this.hidePreview();
       this.generationStatus.textContent = '';
       
-      // Relock controls
-      this.controls.lock();
+      // Clear the selected surface reference before relocking controls
+      const hadSelectedSurface = this.selectedSurface !== null;
       this.selectedSurface = null;
+      
+      // Relock controls only if we previously had a selected surface
+      if (hadSelectedSurface) {
+        this.controls.lock();
+      }
     }
   }
   
@@ -337,4 +354,3 @@ export class GraffitiManager {
     return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 }
-
