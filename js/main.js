@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-import { WebsimSocket } from '../../websim-socket';
+import { WebsimSocket } from '/websim-socket.js';
 
 import Config from './config.js';
 import { SkateParkBuilder } from './skatepark.js';
@@ -12,6 +12,7 @@ class Game {
   constructor() {
     // Set up scene, camera, renderer first so the world is visible even if connection fails
     this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x87CEEB);
     this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -119,5 +120,16 @@ class Game {
 
 // Start the game when the window loads
 window.addEventListener('load', () => {
-  new Game();
+  try {
+    window.game = new Game();
+    console.log("Game initialized successfully");
+  } catch (error) {
+    console.error("Error initializing game:", error);
+    document.getElementById('connection-error').classList.remove('hidden');
+    document.getElementById('connection-error').innerHTML = `
+      <h2>Error Loading Game</h2>
+      <p>There was a problem loading the game: ${error.message}</p>
+      <p>Please check the console for more details.</p>
+    `;
+  }
 });
