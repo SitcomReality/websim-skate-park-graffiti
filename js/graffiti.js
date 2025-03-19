@@ -16,6 +16,7 @@ export class GraffitiManager {
     this.selectedSurface = null;
     this.highlightedSurface = null;
     this.graffitiData = {};
+    this.currentPrompt = ''; // Store the current prompt
     
     // HTML elements
     this.graffitiForms = document.getElementById('graffiti-form');
@@ -25,6 +26,7 @@ export class GraffitiManager {
     this.generationStatus = document.getElementById('generation-status');
     this.previewContainer = document.getElementById('preview-container');
     this.graffitiPreview = document.getElementById('graffiti-preview');
+    this.tryAgainBtn = document.getElementById('try-again-btn');
     this.placeBtn = document.getElementById('place-btn');
     this.cancelBtn = document.getElementById('cancel-btn');
     this.historyList = document.getElementById('history-list');
@@ -32,6 +34,7 @@ export class GraffitiManager {
     
     // Set up event listeners
     this.generateBtn.addEventListener('click', this.generateGraffiti.bind(this));
+    this.tryAgainBtn.addEventListener('click', this.regenerateGraffiti.bind(this));
     this.placeBtn.addEventListener('click', this.placeGraffiti.bind(this));
     this.cancelBtn.addEventListener('click', this.cancelPlacement.bind(this));
     document.addEventListener('keydown', (event) => {
@@ -151,38 +154,56 @@ export class GraffitiManager {
       return;
     }
     
+    // Store the current prompt for regeneration
+    this.currentPrompt = prompt;
+    
     // Show generation status
     this.generationStatus.textContent = 'Generating graffiti...';
     
     try {
-      // Use AI to generate the graffiti image
-      // Check if controls are still locked before proceeding
-      if (!this.selectedSurface) {
-        this.generationStatus.textContent = 'Graffiti placement was cancelled.';
-        return;
-      }
-      
+      // Generate the graffiti image
       const result = await websim.imageGen({
         prompt: `Street art graffiti with: ${prompt}. Colorful, urban style, spraypaint texture`,
         aspect_ratio: "1:1"
       });
       
-      // Check again if controls are still locked after the await
-      if (!this.selectedSurface) {
-        this.generationStatus.textContent = 'Graffiti placement was cancelled.';
-        return;
-      }
-      
       // Display the preview
       this.graffitiPreview.src = result.url;
       this.previewContainer.classList.remove('hidden');
-      this.generationStatus.textContent = 'Graffiti generated! Choose to place or cancel.';
+      this.generationStatus.textContent = 'Graffiti generated! Choose to place or try again.';
       
       // Store the image URL for placement
       this.currentGraffitiImage = result.url;
     } catch (error) {
       console.error('Error generating graffiti:', error);
       this.generationStatus.textContent = 'Failed to generate graffiti. Please try again.';
+    }
+  }
+  
+  async regenerateGraffiti() {
+    if (!this.currentPrompt) {
+      return;
+    }
+    
+    this.generationStatus.textContent = 'Regenerating graffiti...';
+    
+    try {
+      // Generate a new image with the same prompt but potentially different result
+      const result = await websim.imageGen({
+        prompt: `Street art graffiti with: ${this.currentPrompt}. Colorful, urban style, spraypaint texture`,
+        aspect_ratio: "1:1",
+        seed: Math.floor(Math.random() * 1000) // Use random seed for variation
+      });
+      
+      // Display the new preview
+      this.graffitiPreview.src = result.url;
+      this.generationStatus.textContent = 'New graffiti generated! Choose to place or try again.';
+      
+      // Update the current image URL
+      this.currentGraffitiImage = result.url;
+    } catch (error) {
+      console.error('Error regenerating graffiti:', error);
+      this.generationStatus.textContent = 'Failed to regenerate graffiti. Please try again.';
     }
   }
   
